@@ -1,0 +1,15 @@
+services:
+  db:
+    image: postgres:16 # Versão recomendada para novos projetos
+    restart: always
+    environment:
+      POSTGRES_PASSWORD: mysecretpassword
+      POSTGRES_USER: myuser # Opcional: define um usuário diferente
+      POSTGRES_DB: mydatabase # Opcional: define um nome de BD diferente
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+volumes:
+  pgdata:
