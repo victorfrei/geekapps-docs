@@ -4,6 +4,11 @@ import Users from "./users";
 import { verify, type JwtPayload } from "jsonwebtoken";
 import { prisma } from "@/prisma";
 import Auth from "./Auth";
+import Projects from "./projects";
+import ApiVersions from "./api-versions";
+import Routes from "./routes";
+import Parameters from "./parameters";
+import Responses from "./responses";
 
 export function Protected(app: FastifyInstance) {
   app.addHook("preHandler", async (req, reply) => {
@@ -51,4 +56,9 @@ export function Protected(app: FastifyInstance) {
   app.register(Users);
   app.register(Organizations);
   app.register(Auth);
+  app.register(Projects);
+  app.register(ApiVersions);
+  app.register(Routes);
+  app.register(Parameters);
+  app.register(Responses);
 }

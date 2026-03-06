@@ -51,8 +51,10 @@ model User {
   created_at DateTime @default(now())
   updated_at DateTime @updatedAt
 
-  memberships OrganizationMember[]
-  sessions    Session[]
+  memberships      OrganizationMember[]
+  sessions         Session[]
+  created_projects Project[]            @relation("created_by")
+  updated_projects Project[]            @relation("updated_by")
 
   @@map("users")
 }
@@ -113,9 +115,15 @@ model Project {
 
   organization_id String
   name            String
-  slug            String
+  slug            String @unique
 
   description String?
+
+  created_by    User?   @relation("created_by", fields: [created_by_id], references: [id])
+  created_by_id String?
+
+  updated_by    User?   @relation("updated_by", fields: [updated_by_id], references: [id])
+  updated_by_id String?
 
   created_at DateTime @default(now())
   updated_at DateTime @updatedAt

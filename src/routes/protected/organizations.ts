@@ -21,6 +21,13 @@ const requestUpdateOrgBody = z.object({
 export default function Organizations(app: FastifyInstance) {
   app.get("/orgs", async function handler(req, reply) {
     const orgs = await prisma.organization.findMany({
+      where: {
+        members: {
+          some: {
+            user_id: req.user.id,
+          },
+        },
+      },
       include: {
         members: {
           select: {
