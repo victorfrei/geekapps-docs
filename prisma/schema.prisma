@@ -69,7 +69,8 @@ model Organization {
   created_at DateTime @default(now())
   updated_at DateTime @updatedAt
 
-  members OrganizationMember[]
+  members  OrganizationMember[]
+  projects Project[]
 
   @@map("organizations")
 }
@@ -90,4 +91,119 @@ model OrganizationMember {
 
   @@unique([organization_id, user_id])
   @@map("organization_members")
+}
+
+enum HttpMethod {
+  GET
+  POST
+  PUT
+  PATCH
+  DELETE
+}
+
+enum ParameterLocation {
+  PATH
+  QUERY
+  HEADER
+  BODY
+}
+
+model Project {
+  id String @id @default(uuid())
+
+  organization_id String
+  name            String
+  slug            String
+
+  description String?
+
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+
+  organization Organization @relation(fields: [organization_id], references: [id], onDelete: Cascade)
+
+  versions ApiVersion[]
+
+  @@unique([organization_id, slug])
+}
+
+model ApiVersion {
+  id String @id @default(uuid())
+
+  organization_id String
+  project_id      String
+
+  version    String // ex: v1, v2, beta
+  is_default Boolean @default(false)
+
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+
+  project Project @relation(fields: [project_id], references: [id], onDelete: Cascade)
+
+  routes Route[]
+
+  @@unique([project_id, version])
+}
+
+model Route {
+  id String @id @default(uuid())
+
+  organization_id String
+  api_version_id  String
+
+  method HttpMethod
+  path   String
+
+  title       String
+  description String?
+
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+
+  api_version ApiVersion @relation(fields: [api_version_id], references: [id], onDelete: Cascade)
+
+  parameters Parameter[]
+  responses  Response[]
+
+  @@unique([api_version_id, method, path])
+}
+
+model Parameter {
+  id String @id @default(uuid())
+
+  organization_id String
+  route_id        String
+
+  name     String
+  type     String
+  required Boolean @default(false)
+
+  location ParameterLocation
+
+  description String?
+  example     String?
+
+  created_at DateTime @default(now())
+
+  route Route @relation(fields: [route_id], references: [id], onDelete: Cascade)
+}
+
+model Response {
+  id String @id @default(uuid())
+
+  organization_id String
+  route_id        String
+
+  status_code Int
+  description String?
+
+  body_schema Json?
+  example     Json?
+
+  created_at DateTime @default(now())
+
+  route Route @relation(fields: [route_id], references: [id], onDelete: Cascade)
+
+  @@unique([route_id, status_code])
 }
