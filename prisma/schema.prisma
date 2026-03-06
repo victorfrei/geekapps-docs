@@ -32,6 +32,16 @@ enum OrganizationRole {
   VIEWER
 }
 
+model Session {
+  id         String   @id @default(uuid())
+  user       User     @relation(fields: [user_id], references: [id])
+  user_id    String
+  user_agent String?
+  ip_address String?
+  created_at DateTime @default(now())
+  expires_at DateTime
+}
+
 model User {
   id            String @id @default(uuid())
   name          String
@@ -42,6 +52,7 @@ model User {
   updated_at DateTime @updatedAt
 
   memberships OrganizationMember[]
+  sessions    Session[]
 
   @@map("users")
 }
@@ -72,6 +83,7 @@ model OrganizationMember {
   role OrganizationRole
 
   created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
 
   organization Organization @relation(fields: [organization_id], references: [id], onDelete: Cascade)
   user         User         @relation(fields: [user_id], references: [id], onDelete: Cascade)

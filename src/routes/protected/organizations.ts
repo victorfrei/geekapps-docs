@@ -20,7 +20,27 @@ const requestUpdateOrgBody = z.object({
 
 export default function Organizations(app: FastifyInstance) {
   app.get("/orgs", async function handler(req, reply) {
-    const orgs = await prisma.organization.findMany();
+    const orgs = await prisma.organization.findMany({
+      include: {
+        members: {
+          select: {
+            id: true,
+            role: true,
+            created_at: true,
+            updated_at: true,
+            user: {
+              select: {
+                email: true,
+                name: true,
+                id: true,
+                created_at: true,
+                updated_at: true,
+              },
+            },
+          },
+        },
+      },
+    });
 
     return orgs;
   });
@@ -37,10 +57,16 @@ export default function Organizations(app: FastifyInstance) {
         name: data.name,
         slug: data.slug,
         custom_domain: data.custom_domain,
+        members: {
+          create: {
+            user_id: req.user.id,
+            role: "OWNER",
+          },
+        },
       },
     });
 
-    return org;
+    return reply.status(201).send(org);
   });
 
   app.patch("/orgs", async function handler(req, reply) {

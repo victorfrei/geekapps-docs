@@ -35,9 +35,16 @@ export default function Auth(app: FastifyInstance) {
         created_at: new Date(),
         updated_at: new Date(),
       },
+      select: {
+        id: true,
+        name: true,
+        email: true,
+        created_at: true,
+        updated_at: true,
+      },
     });
 
-    return user;
+    return reply.status(201).send(user);
   });
 
   app.post("/auth/login", async function handler(req, reply) {
@@ -63,18 +70,46 @@ export default function Auth(app: FastifyInstance) {
       return reply.status(401).send({ erro: "Senha incorreta" });
     }
 
+    const session = await prisma.session.create({
+      data: {
+        user_id: user.id,
+        expires_at: new Date(new Date().setMonth(new Date().getMonth() + 1)),
+        ip_address: req.headers["x-forwarded-for"]?.toString() ?? req.ip,
+        user_agent: req.headers["user-agent"],
+      },
+    });
+
     const token = sign(
       {
+        sid: session.id,
         sub: user.id,
       },
       process.env.JWT_SECRET!,
       {
-        expiresIn: "1d",
+        expiresIn: "7d",
       },
     );
 
     return reply
       .status(200)
       .send({ message: "Login realizado com sucesso", token });
+  });
+
+  app.get("/auth/sessions", async function handler(req, reply) {
+    const sessions = await prisma.session.findMany({
+      include: {
+        user: {
+          select: {
+            email: true,
+            name: true,
+            id: true,
+            created_at: true,
+            updated_at: true,
+          },
+        },
+      },
+    });
+
+    return sessions;
   });
 }
